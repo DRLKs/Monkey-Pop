@@ -41,13 +41,14 @@ const TUTORIAL_DIFFICULTY = {
   monedas: 520
 };
 
-const STEPS_META = [
+const getStepsMeta = (isMobile) => [
   {
     id: 1,
     short: 'Colocar Mono Básico',
     title: 'Paso 1: Despliega tu primer defensor',
-    dialog:
-      'Bienvenido a la selva, aprendiz. Selecciona el Mono Básico aquí abajo y haz clic en cualquier zona verde cercana al camino para colocarlo.',
+    dialog: isMobile
+      ? 'Bienvenido a la selva, aprendiz. Toca el Mono Básico aquí abajo y después toca cualquier zona verde cercana al camino para colocarlo.'
+      : 'Bienvenido a la selva, aprendiz. Selecciona el Mono Básico aquí abajo y haz clic en cualquier zona verde cercana al camino para colocarlo.',
     tip: 'Evita colocar torres sobre el camino de tierra o dentro del agua.',
     elderImg: monoAncianoPrincipio
   },
@@ -64,9 +65,12 @@ const STEPS_META = [
     id: 3,
     short: 'Mejorar a Nivel 2',
     title: 'Paso 3: Mejora a tu mono',
-    dialog:
-      'Haz clic sobre el mono que colocaste en el mapa para inspeccionarlo y pulsa "Mejorar a Nivel 2" para aumentar su daño, rango y cadencia.',
-    tip: 'También puedes usar la tecla U cuando tengas un mono seleccionado.',
+    dialog: isMobile
+      ? 'Toca sobre el mono que colocaste en el mapa para inspeccionarlo y pulsa "Mejorar a Nivel 2" para aumentar su daño, rango y cadencia.'
+      : 'Haz clic sobre el mono que colocaste en el mapa para inspeccionarlo y pulsa "Mejorar a Nivel 2" para aumentar su daño, rango y cadencia.',
+    tip: isMobile
+      ? 'También podrás cambiar su prioridad de objetivo o venderlo desde su panel.'
+      : 'También puedes usar la tecla U cuando tengas un mono seleccionado.',
     elderImg: monoAncianoApunta
   },
   {
@@ -88,6 +92,11 @@ export function V2Tutorial({ onExitToMenu, onGoToLevels }) {
   const mousePosRef = useRef(null);
 
   const [step, setStep] = useState(1); // 1..4, 5 = completado
+  const [isMobileView, setIsMobileView] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 920
+      : false
+  );
   const [placingType, setPlacingType] = useState(null);
   const [selectedTowerId, setSelectedTowerId] = useState(null);
   const [selectedTowerSnapshot, setSelectedTowerSnapshot] = useState(null);
@@ -290,8 +299,19 @@ export function V2Tutorial({ onExitToMenu, onGoToLevels }) {
     syncFromEngine();
   };
 
+  useEffect(() => {
+    const updateMobile = () => {
+      setIsMobileView(
+        window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 920
+      );
+    };
+    window.addEventListener('resize', updateMobile);
+    return () => window.removeEventListener('resize', updateMobile);
+  }, []);
+
+  const stepsMeta = getStepsMeta(isMobileView);
   const isCompleted = step >= 5;
-  const activeMeta = isCompleted ? STEPS_META[3] : STEPS_META[step - 1];
+  const activeMeta = isCompleted ? stepsMeta[3] : stepsMeta[step - 1];
   const elderImage = isCompleted ? monoAncianoFinal : activeMeta.elderImg;
   const selectedDef = selectedTowerSnapshot ? V2_MONKEYS[selectedTowerSnapshot.type] : null;
   const selectedStats = selectedDef ? selectedDef.levels[selectedTowerSnapshot.level - 1] : null;
@@ -401,7 +421,7 @@ export function V2Tutorial({ onExitToMenu, onGoToLevels }) {
 
           {/* LISTA DE PROGRESO DE 4 PASOS */}
           <div className="v2-tutorial-steps">
-            {STEPS_META.map((item) => {
+            {stepsMeta.map((item) => {
               const done = step > item.id;
               const current = step === item.id;
               return (
@@ -431,7 +451,13 @@ export function V2Tutorial({ onExitToMenu, onGoToLevels }) {
                     <img src={basicoDef.imagen} alt={basicoDef.nombre} />
                     <div>
                       <strong>{basicoDef.nombre}</strong>
-                      <span>{placingType === 'basico' ? 'Haz clic en la hierba del mapa' : 'Seleccionar para colocar'}</span>
+                      <span>
+                        {placingType === 'basico'
+                          ? isMobileView
+                            ? 'Toca en la hierba del mapa'
+                            : 'Haz clic en la hierba del mapa'
+                          : 'Seleccionar para colocar'}
+                      </span>
                     </div>
                     <span className="v2-price-tag">
                       <CoinIcon size={13} />
@@ -480,7 +506,9 @@ export function V2Tutorial({ onExitToMenu, onGoToLevels }) {
                       </>
                     ) : (
                       <p className="v2-tut-hint">
-                        Haz clic sobre el mono que colocaste en el mapa para abrir su mejora aquí.
+                        {isMobileView
+                          ? 'Toca sobre el mono que colocaste en el mapa para abrir su mejora aquí.'
+                          : 'Haz clic sobre el mono que colocaste en el mapa para abrir su mejora aquí.'}
                       </p>
                     )}
                   </div>

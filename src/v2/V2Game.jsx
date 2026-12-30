@@ -20,6 +20,7 @@ import {
   upgradeTowerInEngine
 } from './v2Engine';
 import { v2Sound } from './v2Sound';
+import { cargarConfiguracion, guardarConfiguracion } from '../utils/funciones';
 import {
   BackIcon,
   BalloonIcon,
@@ -68,20 +69,48 @@ export function V2Game({ map, difficulty, onExitToLevels, onExitToMenu, onRankin
   const [selectedTowerSnapshot, setSelectedTowerSnapshot] = useState(null);
   const [speedMult, setSpeedMult] = useState(1);
   const [paused, setPaused] = useState(false);
-  const [muted, setMuted] = useState(v2Sound.isMuted());
+  const [confirmRestart, setConfirmRestart] = useState(false);
+  const [isMobileView, setIsMobileView] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 920
+      : false
+  );
+  const [muted, setMuted] = useState(() => {
+    const cfg = cargarConfiguracion();
+    const initialMuted = Boolean(cfg.efectos);
+    v2Sound.setMuted(initialMuted);
+    return initialMuted;
+  });
   const [playerName, setPlayerName] = useState('Jugador');
   const [scoreSaved, setScoreSaved] = useState(false);
   const [milestoneNotice, setMilestoneNotice] = useState(null);
 
   const mousePosRef = useRef(null);
-  const uiStateRef = useRef({ placingType: null, selectedTowerId: null, speedMult: 1, paused: false });
+  const uiStateRef = useRef({
+    placingType: null,
+    selectedTowerId: null,
+    speedMult: 1,
+    paused: false,
+    confirmRestart: false
+  });
+
+  useEffect(() => {
+    const updateMobile = () => {
+      setIsMobileView(
+        window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 920
+      );
+    };
+    window.addEventListener('resize', updateMobile);
+    return () => window.removeEventListener('resize', updateMobile);
+  }, []);
 
   useEffect(() => {
     uiStateRef.current.placingType = placingType;
     uiStateRef.current.selectedTowerId = selectedTowerId;
     uiStateRef.current.speedMult = speedMult;
     uiStateRef.current.paused = paused;
-  }, [placingType, selectedTowerId, speedMult, paused]);
+    uiStateRef.current.confirmRestart = confirmRestart;
+  }, [placingType, selectedTowerId, speedMult, paused, confirmRestart]);
 
   // Precargar sprites reales del proyecto
   useEffect(() => {
@@ -145,15 +174,30 @@ export function V2Game({ map, difficulty, onExitToLevels, onExitToMenu, onRankin
   }, [milestoneNotice]);
 
   const initMatch = useCallback(() => {
-    engineRef.current = createInitialEngineState(map, difficulty);
+    const freshEngine = createInitialEngineState(map, difficulty);
+    engineRef.current = freshEngine;
     lastMilestoneRef.current = 0;
+    uiStateRef.current.placingType = null;
+    uiStateRef.current.selectedTowerId = null;
+    uiStateRef.current.paused = false;
+    uiStateRef.current.confirmRestart = false;
+    uiStateRef.current.speedMult = 1;
     setMilestoneNotice(null);
     setPlacingType(null);
     setSelectedTowerId(null);
     setSelectedTowerSnapshot(null);
     setPaused(false);
+    setConfirmRestart(false);
     setSpeedMult(1);
     setScoreSaved(false);
+    if (canvasRef.current) {
+      const ctx = canvasRef.current.getContext('2d');
+      renderEngine(ctx, freshEngine, spritesRef.current, {
+        placingType: null,
+        selectedTowerId: null,
+        mousePos: null
+      });
+    }
     syncHudFromEngine();
   }, [map, difficulty, syncHudFromEngine]);
 
@@ -182,7 +226,7 @@ export function V2Game({ map, difficulty, onExitToLevels, onExitToMenu, onRankin
           eng.victoryDismissed = true;
         }
 
-        if (!uiStateRef.current.paused && !eng.gameOver) {
+        if (!uiStateRef.current.paused && !uiStateRef.current.confirmRestart && !eng.gameOver) {
           const steps = uiStateRef.current.speedMult;
           for (let s = 0; s < steps; s++) {
             stepEngine(eng, rawDt);
@@ -325,9 +369,19 @@ export function V2Game({ map, difficulty, onExitToLevels, onExitToMenu, onRankin
   };
 
   const handleToggleMute = () => {
-    const next = !muted;
-    setMuted(next);
-    v2Sound.setMuted(next);
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+    v2Sound.setMuted(nextMuted);
+
+    // Sincronizar también la música de fondo gestionada por UIContext
+    const cfg = cargarConfiguracion();
+    const nextVolumen = !nextMuted && (!cfg.volumen || Number(cfg.volumen) <= 0) ? 70 : (cfg.volumen ?? 70);
+    guardarConfiguracion(nextVolumen, nextMuted, cfg.lenguaje || 'es');
+    window.dispatchEvent(
+      new CustomEvent('configuracionActualizada', {
+        detail: { volumen: nextVolumen, efectos: nextMuted }
+      })
+    );
   };
 
   const handleUpgradeSelected = () => {
@@ -445,7 +499,7 @@ export function V2Game({ map, difficulty, onExitToLevels, onExitToMenu, onRankin
           </button>
           <button
             type="button"
-            className="v2-icon-btn"
+            className={`v2-icon-btn ${muted ? 'is-warn' : ''}`}
             onClick={handleToggleMute}
             title={muted ? 'Activar sonido' : 'Silenciar sonido'}
             aria-label={muted ? 'Activar sonido' : 'Silenciar sonido'}
@@ -455,7 +509,7 @@ export function V2Game({ map, difficulty, onExitToLevels, onExitToMenu, onRankin
           <button
             type="button"
             className="v2-icon-btn"
-            onClick={initMatch}
+            onClick={() => setConfirmRestart(true)}
             title="Reiniciar partida"
             aria-label="Reiniciar partida"
           >
@@ -489,23 +543,42 @@ export function V2Game({ map, difficulty, onExitToLevels, onExitToMenu, onRankin
             />
 
             {/* MODAL DE PAUSA */}
-            {paused && !hud.gameOver && (
+            {paused && !confirmRestart && !hud.gameOver && (
               <div className="v2-overlay">
                 <div className="v2-modal">
                   <h2>Juego en Pausa</h2>
-                  <p>Atajos: Teclas 1-6 (monos) · F (velocidad) · U (mejorar) · Espacio (pausa)</p>
+                  <p>
+                    {isMobileView
+                      ? 'Usa los botones superiores para ajustar la velocidad, silenciar el sonido o reiniciar.'
+                      : 'Atajos: Teclas 1-6 (monos) · F (velocidad) · U (mejorar) · Espacio (pausa)'}
+                  </p>
                   <div className="v2-modal-actions">
                     <button type="button" className="v2-btn-primary" onClick={() => setPaused(false)}>
                       <PlayIcon size={15} />
                       <span>Reanudar</span>
                     </button>
-                    <button type="button" className="v2-btn-secondary" onClick={initMatch}>
-                      <RestartIcon size={15} />
-                      <span>Reiniciar</span>
-                    </button>
                     <button type="button" className="v2-btn-ghost" onClick={onExitToLevels}>
                       <BackIcon size={15} />
                       <span>Cambiar Mapa</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* MODAL DE CONFIRMACIÓN DE REINICIO */}
+            {confirmRestart && !hud.gameOver && (
+              <div className="v2-overlay">
+                <div className="v2-modal">
+                  <h2>¿Reiniciar la partida?</h2>
+                  <p>Se perderá el progreso actual de {map.nombre} y volverás a empezar desde la Ronda 0.</p>
+                  <div className="v2-modal-actions">
+                    <button type="button" className="v2-btn-ghost" onClick={() => setConfirmRestart(false)}>
+                      <span>Cancelar</span>
+                    </button>
+                    <button type="button" className="v2-btn-secondary" onClick={initMatch}>
+                      <RestartIcon size={15} />
+                      <span>Sí, reiniciar</span>
                     </button>
                   </div>
                 </div>
@@ -691,7 +764,9 @@ export function V2Game({ map, difficulty, onExitToLevels, onExitToMenu, onRankin
                   </button>
                 </div>
                 <p className="v2-placing-desc">
-                  Haz clic en una zona verde del mapa para desplegarlo. Clic derecho o Esc para cancelar.
+                  {isMobileView
+                    ? 'Toca una zona verde del mapa para desplegarlo. Pulsa la X para cancelar.'
+                    : 'Haz clic en una zona verde del mapa para desplegarlo. Clic derecho o Esc para cancelar.'}
                 </p>
                 <div className="v2-inspector-stats v2-stats-3">
                   <div>
@@ -734,16 +809,22 @@ export function V2Game({ map, difficulty, onExitToLevels, onExitToMenu, onRankin
 
                 <p className="v2-guide-tip">
                   {hud.round === 0
-                    ? 'Despliega tus primeros monos desde la tienda inferior y pulsa Iniciar Ronda 1.'
-                    : 'Selecciona cualquier mono en el mapa para mejorar su nivel o ajustar su prioridad de objetivo.'}
+                    ? isMobileView
+                      ? 'Toca un mono en la tienda y colócalo sobre el césped; luego pulsa Iniciar Ronda 1.'
+                      : 'Despliega tus primeros monos desde la tienda inferior y pulsa Iniciar Ronda 1.'
+                    : isMobileView
+                      ? 'Toca cualquier mono colocado en el mapa para mejorarlo o cambiar su prioridad de objetivo.'
+                      : 'Selecciona cualquier mono en el mapa para mejorar su nivel o ajustar su prioridad de objetivo.'}
                 </p>
 
-                <div className="v2-shortcuts-list">
-                  <span><strong>1-6</strong> Seleccionar mono</span>
-                  <span><strong>U</strong> Mejorar</span>
-                  <span><strong>F</strong> Velocidad</span>
-                  <span><strong>Espacio</strong> Pausa</span>
-                </div>
+                {!isMobileView && (
+                  <div className="v2-shortcuts-list">
+                    <span><strong>1-6</strong> Seleccionar mono</span>
+                    <span><strong>U</strong> Mejorar</span>
+                    <span><strong>F</strong> Velocidad</span>
+                    <span><strong>Espacio</strong> Pausa</span>
+                  </div>
+                )}
               </div>
             )}
           </section>
