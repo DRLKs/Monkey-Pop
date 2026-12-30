@@ -15,7 +15,7 @@ import globoRojo from '../assets/images/globos/globoRojo.webp';
 import globoFuxia from '../assets/images/globos/globo_fuxia1.webp';
 import globoVerdeClaro from '../assets/images/globos/globoVerdeClaro.webp';
 import globoVerde from '../assets/images/globos/globoVerde.webp';
-import globoMalvado from '../assets/images/tutorial/globoMalvado.webp';
+import globoJefe from '../assets/images/globos/globoJefe.webp';
 
 export const CANVAS_W = 960;
 export const CANVAS_H = 540;
@@ -31,8 +31,8 @@ export const BALLOON_SPRITES = {
   8: { img: globoFuxia, color: '#be4d7a', radius: 18, speed: 122 },
   9: { img: globoVerdeClaro, color: '#6d9140', radius: 18, speed: 126 },
   10: { img: globoVerde, color: '#2f6330', radius: 19, speed: 132 },
-  miniboss: { img: globoMalvado, color: '#c26a26', radius: 23, speed: 62 },
-  boss: { img: globoMalvado, color: '#a82424', radius: 28, speed: 52 }
+  miniboss: { img: globoJefe, color: '#c26a26', radius: 23, speed: 56 },
+  boss: { img: globoJefe, color: '#a82424', radius: 28, speed: 46 }
 };
 
 export const TARGET_MODES = [
@@ -147,28 +147,28 @@ export const DIFFICULTIES = {
   facil: {
     id: 'facil',
     nombre: 'Fácil',
-    vidas: 100,
-    monedas: 190,
-    speedMult: 0.9,
-    rewardMult: 1.12,
+    vidas: 120,
+    monedas: 220,
+    speedMult: 0.84,
+    rewardMult: 1.25,
     color: '#6b9e4b'
   },
   normal: {
     id: 'normal',
     nombre: 'Normal',
-    vidas: 50,
-    monedas: 150,
-    speedMult: 1.02,
-    rewardMult: 1.0,
+    vidas: 80,
+    monedas: 185,
+    speedMult: 0.94,
+    rewardMult: 1.1,
     color: '#e0b341'
   },
   dificil: {
     id: 'dificil',
     nombre: 'Difícil',
-    vidas: 25,
-    monedas: 130,
-    speedMult: 1.18,
-    rewardMult: 0.9,
+    vidas: 45,
+    monedas: 155,
+    speedMult: 1.08,
+    rewardMult: 0.95,
     color: '#d9534f'
   }
 };
@@ -357,23 +357,23 @@ export function buildWave(round) {
   };
 
   if (round === 1) {
-    pushGroup(12, 1, 0.68);
+    pushGroup(10, 1, 0.78);
     return wave;
   }
   if (round === 2) {
-    pushGroup(10, 1, 0.5);
-    pushGroup(7, 2, 0.56);
+    pushGroup(10, 1, 0.58);
+    pushGroup(5, 2, 0.64);
     return wave;
   }
   if (round === 3) {
-    pushGroup(10, 2, 0.44);
-    pushGroup(8, 3, 0.48);
+    pushGroup(9, 2, 0.52);
+    pushGroup(6, 3, 0.56);
     return wave;
   }
   if (round === 4) {
-    pushGroup(12, 2, 0.36);
-    pushGroup(10, 3, 0.42);
-    pushGroup(5, 4, 0.48);
+    pushGroup(10, 2, 0.44);
+    pushGroup(8, 3, 0.48);
+    pushGroup(4, 4, 0.54);
     return wave;
   }
 
@@ -383,63 +383,63 @@ export function buildWave(round) {
 
   const baseHp = Math.max(
     2,
-    Math.round(round * 1.15 + Math.pow(Math.max(0, round - 10), 1.3) * 0.42)
+    Math.round(round * 0.92 + Math.pow(Math.max(0, round - 12), 1.22) * 0.3)
   );
-  const baseGap = Math.max(0.13, 0.48 - round * 0.01);
+  const baseGap = Math.max(0.16, 0.54 - round * 0.009);
 
   if (isBossRound) {
     const tier = round / 10;
-    const bossCount = Math.min(8, tier);
-    const bossHp = Math.round(145 + (tier - 1) * 190 + Math.pow(tier - 1, 2) * 65);
-    const escortCount = Math.min(26, 8 + tier * 4);
+    const bossCount = Math.min(6, tier);
+    const bossHp = Math.round(105 + (tier - 1) * 145 + Math.pow(tier - 1, 2) * 45);
+    const escortCount = Math.min(20, 6 + tier * 3);
 
-    pushGroup(escortCount, Math.max(4, Math.round(baseHp * 0.9)), Math.max(0.16, baseGap));
-    pushGroup(bossCount, bossHp, 1.35, { isBoss: true });
-    pushGroup(Math.ceil(escortCount * 0.85), Math.round(baseHp * 1.15), Math.max(0.15, baseGap * 0.9), {
+    pushGroup(escortCount, Math.max(3, Math.round(baseHp * 0.85)), Math.max(0.2, baseGap));
+    pushGroup(bossCount, bossHp, 1.5, { isBoss: true });
+    pushGroup(Math.ceil(escortCount * 0.75), Math.round(baseHp * 1.05), Math.max(0.18, baseGap * 0.95), {
       isFast: tier >= 2,
-      speedMult: tier >= 2 ? 1.18 : 1
+      speedMult: tier >= 2 ? 1.12 : 1
     });
     return wave;
   }
 
   if (isMiniBossRound) {
-    const miniCount = Math.min(6, 1 + Math.floor(round / 15));
-    const miniHp = Math.round(48 + round * 10.5 + Math.pow(Math.max(0, round - 5), 1.32) * 2.1);
-    const vanguard = Math.min(22, 8 + Math.floor(round * 0.45));
+    const miniCount = Math.min(5, 1 + Math.floor(round / 15));
+    const miniHp = Math.round(32 + round * 7.2 + Math.pow(Math.max(0, round - 5), 1.22) * 1.4);
+    const vanguard = Math.min(18, 6 + Math.floor(round * 0.38));
 
-    pushGroup(vanguard, Math.max(3, Math.round(baseHp * 0.85)), Math.max(0.18, baseGap));
-    pushGroup(miniCount, miniHp, 1.05, { isMiniBoss: true });
-    pushGroup(Math.ceil(vanguard * 0.8), Math.round(baseHp * 1.1), Math.max(0.16, baseGap * 0.92));
+    pushGroup(vanguard, Math.max(2, Math.round(baseHp * 0.8)), Math.max(0.22, baseGap));
+    pushGroup(miniCount, miniHp, 1.2, { isMiniBoss: true });
+    pushGroup(Math.ceil(vanguard * 0.7), Math.round(baseHp * 1.0), Math.max(0.2, baseGap * 0.95));
     return wave;
   }
 
   if (isFastSwarm) {
-    const swarmCount = Math.min(65, 22 + Math.floor(round * 1.15));
-    const fastHp = Math.max(2, Math.round(baseHp * 0.72));
-    const fastGap = Math.max(0.11, 0.27 - round * 0.003);
+    const swarmCount = Math.min(52, 18 + Math.floor(round * 0.95));
+    const fastHp = Math.max(2, Math.round(baseHp * 0.65));
+    const fastGap = Math.max(0.14, 0.31 - round * 0.003);
 
-    pushGroup(Math.floor(swarmCount * 0.6), fastHp, fastGap, { isFast: true, speedMult: 1.38 });
-    pushGroup(Math.ceil(swarmCount * 0.4), Math.round(fastHp * 1.35), fastGap * 1.15, {
+    pushGroup(Math.floor(swarmCount * 0.6), fastHp, fastGap, { isFast: true, speedMult: 1.22 });
+    pushGroup(Math.ceil(swarmCount * 0.4), Math.round(fastHp * 1.25), fastGap * 1.15, {
       isFast: true,
-      speedMult: 1.32
+      speedMult: 1.18
     });
     return wave;
   }
 
-  // Oleada estándar con escalado infinito y variedad táctica
-  const totalCount = Math.min(68, Math.round(16 + round * 1.05));
-  const firstHalf = Math.floor(totalCount * 0.5);
+  // Oleada estándar con escalado infinito y ritmo equilibrado
+  const totalCount = Math.min(58, Math.round(14 + round * 0.9));
+  const firstHalf = Math.floor(totalCount * 0.52);
   const secondHalf = totalCount - firstHalf;
 
   pushGroup(firstHalf, baseHp, baseGap);
   if (round >= 11) {
-    const runners = Math.min(14, 4 + Math.floor(round * 0.22));
-    pushGroup(runners, Math.max(3, Math.round(baseHp * 0.85)), Math.max(0.14, baseGap * 0.72), {
+    const runners = Math.min(12, 3 + Math.floor(round * 0.18));
+    pushGroup(runners, Math.max(3, Math.round(baseHp * 0.8)), Math.max(0.18, baseGap * 0.78), {
       isFast: true,
-      speedMult: 1.26
+      speedMult: 1.18
     });
   }
-  pushGroup(secondHalf, Math.round(baseHp * 1.32), Math.max(0.14, baseGap * 0.92));
+  pushGroup(secondHalf, Math.round(baseHp * 1.2), Math.max(0.18, baseGap * 0.95));
 
   return wave;
 }

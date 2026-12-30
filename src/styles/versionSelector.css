@@ -9,6 +9,10 @@
   font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
   color: #f4efe4;
   text-shadow: none;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 155, 60, 0.45) rgba(17, 28, 17, 0.45);
 }
 
 .vs-backdrop {
@@ -24,12 +28,11 @@
 
 .vs-shell {
   max-width: 1180px;
-  margin: 0 auto;
-  padding: 14px 24px 20px;
-  min-height: 100%;
+  width: 100%;
+  margin: auto;
+  padding: 18px 24px 28px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   box-sizing: border-box;
 }
 
@@ -313,15 +316,36 @@
 @media (max-width: 900px) {
   .vs-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 16px;
   }
 
   .vs-shell {
+    margin: 0 auto;
     padding: 16px 14px 28px;
-    justify-content: flex-start;
+  }
+
+  .vs-header {
+    gap: 10px;
+    margin-bottom: 12px;
   }
 
   .vs-header-copy {
     text-align: center;
+  }
+}
+
+@media (max-width: 560px) {
+  .vs-shell {
+    padding: 12px 10px 24px;
+  }
+
+  .vs-card {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .vs-preview-caption {
+    font-size: 9.5px;
+    padding: 3px 6px;
   }
 }

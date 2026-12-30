@@ -304,8 +304,8 @@ function damageBalloon(engine, balloon, damage, sourceTower) {
     } else if (balloon.isMiniBoss) {
       rewardBase = 28 + Math.min(22, Math.floor(engine.round * 0.6));
     } else {
-      // 1 a 3 monedas por globo normal según resistencia
-      rewardBase = balloon.maxHp <= 2 ? 1 : balloon.maxHp <= 6 ? 2 : 3;
+      // 2 a 4 monedas por globo normal según resistencia
+      rewardBase = balloon.maxHp <= 2 ? 2 : balloon.maxHp <= 6 ? 3 : 4;
     }
 
     const reward = Math.max(1, Math.round(rewardBase * engine.difficulty.rewardMult));
@@ -859,10 +859,17 @@ export function renderEngine(ctx, engine, sprites = {}, uiState = {}) {
     }
 
     const size = b.radius * 2.1;
-    if (sprite && sprite.complete) {
+    if (sprite && sprite.complete && sprite.naturalWidth > 0) {
       ctx.save();
       if (b.hitFlash > 0) ctx.filter = 'brightness(1.85)';
-      ctx.drawImage(sprite, b.x - size / 2, b.y - size / 2 + bob, size, size);
+      if (b.isBoss || b.isMiniBoss) {
+        const aspect = sprite.naturalWidth / sprite.naturalHeight;
+        const drawH = b.radius * 2.95;
+        const drawW = drawH * aspect;
+        ctx.drawImage(sprite, b.x - drawW / 2, b.y - drawH * 0.42 + bob, drawW, drawH);
+      } else {
+        ctx.drawImage(sprite, b.x - size / 2, b.y - size / 2 + bob, size, size);
+      }
       ctx.restore();
     } else {
       ctx.fillStyle = vis.color;
