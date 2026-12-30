@@ -346,7 +346,7 @@ function Tutorial() {
     <h1 className="visually-hidden">Tutorial de Monkey Pop</h1>
     <div>
       <BarraNavegacionTutorial
-        funcionVolver ={() => navigate('/')}
+        funcionVolver ={() => navigate('/v1')}
         informacion={INFORMACION_TUTORIAL[paso].texto}
         vidas={gameState.vidas}
         monedas={gameState.monedas}
@@ -438,7 +438,7 @@ function Tutorial() {
               </div>
               <div className="tutorial-image">
                 <img src={monoAncianoFinal} alt="Felicitaciones" />
-                <button className='tutorial-button' onClick={() => navigate('/')}>Inicio</button>
+                <button className='tutorial-button' onClick={() => navigate('/v1')}>Inicio</button>
               </div>
             </div>
           </div>

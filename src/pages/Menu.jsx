@@ -60,7 +60,7 @@ export function Menu() {
         <button 
             className="accesibilidad-flotante" 
             aria-label="Opciones de accesibilidad"
-            onClick={() => navigate('/accesibilidad')}
+            onClick={() => navigate('/v1/accesibilidad')}
         >
             <img 
                 src={iconoAccesibilidad} 
@@ -80,7 +80,7 @@ export function Menu() {
                 <button 
                     id="play-btn" 
                     className={`menu-btn ${!jugarActivo ? 'btn-oscuro' : ''}`}
-                    onClick={() => jugarActivo ? navigate('/juego') : setMostrarConfirmacionJugar(true)}
+                    onClick={() => jugarActivo ? navigate('/v1/juego') : setMostrarConfirmacionJugar(true)}
                 >
                 <img 
                     src={ habilitadoParaJugar() ? candadoAbierto : candadoCerrado} 
@@ -89,10 +89,10 @@ export function Menu() {
                     />                    
                     <span>Jugar</span>
                 </button>
-                <button id="tutorial-btn" className='menu-btn' onClick={() => navigate('/tutorial')}>Tutorial</button>
+                <button id="tutorial-btn" className='menu-btn' onClick={() => navigate('/v1/tutorial')}>Tutorial</button>
                 {/* Quitamos el botón de accesibilidad del menú ya que ahora está en la esquina */}
-                <button id="settings-btn" className='menu-btn' onClick={() => navigate('/ajustes')}>Ajustes</button>
-                <button id="infomonos-btn" className='menu-btn' onClick={() => navigate('/monoInfo')}>Monos</button>
+                <button id="settings-btn" className='menu-btn' onClick={() => navigate('/v1/ajustes')}>Ajustes</button>
+                <button id="infomonos-btn" className='menu-btn' onClick={() => navigate('/v1/monoInfo')}>Monos</button>
             </div>
         </div>
         
@@ -120,7 +120,7 @@ export function Menu() {
                             className="menu-btn btn-primario" 
                             onClick={() => {
                                 setMostrarConfirmacionJugar(false);
-                                navigate('/tutorial');
+                                navigate('/v1/tutorial');
                             }}
                         >
                             Ir al Tutorial
@@ -140,10 +140,10 @@ export function Menu() {
         )}
 
         <footer>
-            <Link to="/creditos">Créditos</Link>
+            <Link to="/v1/creditos">Créditos</Link>
             <a href='https://github.com/DRLKs/Monkey-Pop' target="_blank"> github </a>
             <a href='https://ninjakiwi.com/Games/Mobile/Bloons-TD-Battles-Mobile.html' target="_blank"> Bloons TD Battles </a>
-            <Link to="/infoJuego">Historia</Link>
+            <Link to="/v1/infoJuego">Historia</Link>
         </footer>
         </>
     )

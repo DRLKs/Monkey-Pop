@@ -48,7 +48,7 @@ const FinJuego = ({ visible, estadisticas, onReiniciar }) => {
           <button className="fin-juego-boton" onClick={onReiniciar}>
             Jugar de nuevo
           </button>
-          <button id='boton-salir' className="fin-juego-boton" onClick={() => navigate('/')}>
+          <button id='boton-salir' className="fin-juego-boton" onClick={() => navigate('/v1')}>
             Salir
           </button>
         </div>

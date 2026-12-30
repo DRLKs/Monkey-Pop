@@ -66,7 +66,7 @@ function MonoInfo() {
         <div className="pagina-mono-info">
             {/* Agregamos encabezados semánticos para definir regiones de página */}
             <header>
-                <BarraNavegacion funcionVolver ={() => navigate('/')}/>
+                <BarraNavegacion funcionVolver ={() => navigate('/v1')}/>
                 <html lang="es" />
             </header>
             

@@ -64,7 +64,7 @@ const AccesibilidadPanel = () => {
     const handleKeyDown = (event) => {
       // ESC para volver al menú principal
       if (event.key === 'Escape') {
-        navigate('/');
+        navigate('/v1');
       }
     };
 
@@ -105,7 +105,7 @@ const AccesibilidadPanel = () => {
       <ColorBlindFilters />
 
       <div className="accesibilidad-page" role="main">
-        <BarraNavegacion funcionVolver={() => navigate('/')} />
+        <BarraNavegacion funcionVolver={() => navigate('/v1')} />
         
         <div className="accesibilidad-contenedor-principal">
           <div className="accesibilidad-titulo-seccion">

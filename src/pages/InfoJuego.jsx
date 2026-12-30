@@ -184,7 +184,7 @@ function InfoJuego() {
         </Helmet>
         <div className="info-juego-container">
             <div className="info-juego-background"></div>
-                <BarraNavegacion funcionVolver ={() => navigate('/')}/>
+                <BarraNavegacion funcionVolver ={() => navigate('/v1')}/>
             
             <div className="info-juego-content">
                 <h1>Información del Juego</h1>

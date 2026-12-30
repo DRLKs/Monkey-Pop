@@ -127,7 +127,7 @@ function Juego() {
    * @see {@link useNavigate} - Hook de React Router para navegación
    */
   const volver = () => {
-    navigate('/');
+    navigate('/v1');
   }
 
   /**

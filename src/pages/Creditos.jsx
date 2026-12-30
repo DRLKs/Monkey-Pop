@@ -87,7 +87,7 @@ function Creditos() {
                 <html lang="es" />
             </Helmet>
             
-            <BarraNavegacion funcionVolver ={() => navigate('/')}/>
+            <BarraNavegacion funcionVolver ={() => navigate('/v1')}/>
             
             <div className='creditos-container'>
                 <h1 className='creditos-titulo'>Créditos</h1>
@@ -150,7 +150,7 @@ function Creditos() {
                 
                 {/* Botón Volver al Menú - simplificado */}
                 <div className="nav-controles">
-                    <Link to="/" className='boton-volver'>
+                    <Link to="/v1" className='boton-volver'>
                         🏠 Volver al Menú
                     </Link>
                 </div>

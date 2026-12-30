@@ -18,7 +18,7 @@ function Ajustes() {
   const navigate = useNavigate()
   
   const volver = () => {
-    navigate('/');
+    navigate('/v1');
   }
 
   return (
